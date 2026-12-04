@@ -34,6 +34,7 @@ object Repo {
         if (s.awake && s.levelLog[t] != s.level) s = s.copy(levelLog = s.levelLog + (t to s.level))
         _state.value = s
         save()
+        Widgets.updateAll(ctx.applicationContext)
         return s
     }
 

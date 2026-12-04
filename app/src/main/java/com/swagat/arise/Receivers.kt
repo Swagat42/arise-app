@@ -91,6 +91,10 @@ class SystemReceiver : BroadcastReceiver() {
                         "Unfinished: " + open.joinToString(", ") { it.name } + ". Your ${Week.streak(s)}-day streak is at risk.")
                 }
             }
+            Alarms.Sys.MIDNIGHT -> {
+                Repo.refresh(ctx, fromAlarm = true) // new day: widgets and tile move on too
+                Widgets.updateAll(ctx)
+            }
             Alarms.Sys.BEDTIME -> {
                 val s = Repo.state.value
                 val open = Week.unresolved(s, Game.today())

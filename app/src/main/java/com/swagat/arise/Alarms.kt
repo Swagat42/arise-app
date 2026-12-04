@@ -81,7 +81,7 @@ object Alarms {
 
     // ---------- the System's own alarms ----------
 
-    enum class Sys { ASSIGN, WEEK_REMIND, AUTOFILL, WARN, BEDTIME, JUDGE }
+    enum class Sys { ASSIGN, WEEK_REMIND, AUTOFILL, WARN, BEDTIME, JUDGE, MIDNIGHT }
 
     /** Next time on [dow] (1=Mon..7=Sun, null = any day) at [minute] after midnight. */
     private fun nextAt(dow: Int?, minute: Int): Long {
@@ -104,6 +104,7 @@ object Alarms {
         Sys.WARN -> nextAt(null, 21 * 60)
         Sys.BEDTIME -> nextAt(null, s.profile.bedMin.coerceIn(0, 24 * 60 - 1))
         Sys.JUDGE -> nextAt(1, 1)
+        Sys.MIDNIGHT -> nextAt(null, 0) + 30_000L
     }
 
     private fun sysIntent(ctx: Context, kind: Sys) =

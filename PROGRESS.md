@@ -35,5 +35,5 @@ Resume rule: if work stops midway, continue from the first unchecked item. Never
 - [x] Per-event sounds (reminder, warning, penalty, system): phone sound or own audio file / voice clip
 - [x] Editable weekly assignment day + time
 - [x] Backup: export/import file (with photos) + backup code
-- [ ] Widgets: quests widget (tick off, next quest, countdown) + small rank widget; quick-settings tile
+- [x] Widgets: quests widget (tick off, next quest, countdown) + small rank widget; quick-settings tile
 - [ ] Build green, APK in release
