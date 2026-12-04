@@ -29,7 +29,7 @@ Resume rule: if work stops midway, continue from the first unchecked item. Never
 ## Phase 3 — Results
 - [x] Rules: xp/level logs, 30-day periods, monthly grade
 - [x] Screens: Status tab (stats + grades, rank ladder + pace, goals), check-in + photos + chart, calendar, monthly evaluation + records
-- [ ] Build green, APK in release
+- [x] Build green, APK in release (build #2, 2026-12-04)
 
 ## Phase 4 — Extras
 - [ ] Widgets, quick-settings tile, backup export/import, custom audio files / voice pack
