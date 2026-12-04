@@ -19,7 +19,7 @@ Resume rule: if work stops midway, continue from the first unchecked item. Never
 - [x] Skip reason window (options + Other text box)
 - [x] Sound picker from phone + ring-on-silent
 - [x] Screens: awakening, registration (all user-filled), quest builder, permissions, home, settings
-- [ ] Build green on GitHub, APK in release
+- [x] Build green on GitHub, APK in release (build #1, 2026-12-04)
 
 ## Phase 2 — Weekly
 - [ ] Weekly quest assignment screen (Sunday), weekly judgement, Penalty Zone full-screen
