@@ -17,8 +17,8 @@ Resume rule: if work stops midway, continue from the first unchecked item. Never
 - [x] Data model, JSON storage, XP / level / rank / stats
 - [x] Reminders: exact alarms, notification with Done / Skip / Snooze, boot reschedule
 - [x] Skip reason window (options + Other text box)
-- [ ] Sound picker from phone + ring-on-silent
-- [ ] Screens: awakening, registration (all user-filled), quest builder, permissions, home, settings
+- [x] Sound picker from phone + ring-on-silent
+- [x] Screens: awakening, registration (all user-filled), quest builder, permissions, home, settings
 - [ ] Build green on GitHub, APK in release
 
 ## Phase 2 — Weekly

@@ -185,7 +185,7 @@ fun SysField(
         value = value,
         onValueChange = onChange,
         modifier = modifier.fillMaxWidth(),
-        label = label?.let { { Text(it) } },
+        label = if (label != null) { { Text(label) } } else null,
         placeholder = { Text(hint, color = C.Dim.copy(alpha = .7f)) },
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 2,
