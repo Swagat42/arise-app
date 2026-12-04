@@ -36,4 +36,4 @@ Resume rule: if work stops midway, continue from the first unchecked item. Never
 - [x] Editable weekly assignment day + time
 - [x] Backup: export/import file (with photos) + backup code
 - [x] Widgets: quests widget (tick off, next quest, countdown) + small rank widget; quick-settings tile
-- [ ] Build green, APK in release
+- [x] Build green, APK in release (build #3, 2026-12-04)
