@@ -2,7 +2,10 @@ package com.swagat.arise
 
 import kotlinx.serialization.Serializable
 
-/** One quest the player created. times = minutes after midnight; days = 1 (Mon) .. 7 (Sun). */
+/**
+ * One quest the player created. times = minutes after midnight; days = 1 (Mon) .. 7 (Sun).
+ * target = 0 for a daily quest; for a weekly quest, how many times this week (e.g. 3).
+ */
 @Serializable
 data class Quest(
     val id: String,
@@ -13,6 +16,29 @@ data class Quest(
     val times: List<Int> = emptyList(),
     val days: List<Int> = listOf(1, 2, 3, 4, 5, 6, 7),
     val note: String = "",
+    val target: Int = 0,
+)
+
+/** The weekly quest the player assigns each week (week starts Monday). */
+@Serializable
+data class WeekPlan(
+    val weekStart: String,
+    val goal: String = "",
+    val quests: List<Quest> = emptyList(),
+    val autoFilled: Boolean = false,
+    val judged: Boolean = false,
+    val passed: Boolean? = null,
+)
+
+@Serializable
+data class Penalty(val task: String, val loss: Int, val since: String, val week: String)
+
+@Serializable
+data class CheckIn(
+    val date: String,
+    val weight: Double? = null,
+    val waist: Double? = null,
+    val photo: String? = null,
 )
 
 @Serializable
@@ -56,4 +82,25 @@ data class GameState(
     val reminderSound: String? = null,
     val soundVersion: Int = 0,
     val ringOnSilent: Boolean = false,
+
+    // Phase 2 — weekly
+    /** weekStart (Monday) -> that week's plan */
+    val plans: Map<String, WeekPlan> = emptyMap(),
+    val penalty: Penalty? = null,
+    /** Hell difficulty: the streak only counts days from this date on */
+    val streakFrom: String = "",
+    /** date -> reason check done for open quests at bedtime */
+    val reasonChecked: List<String> = emptyList(),
+
+    // Phase 3 — results
+    /** weekStart -> weekly check-in */
+    val checkins: Map<String, CheckIn> = emptyMap(),
+    /** date -> EXP earned that day */
+    val xpLog: Map<String, Int> = emptyMap(),
+    /** date -> level at the end of that day */
+    val levelLog: Map<String, Int> = emptyMap(),
+    /** 30-day period index (1-based) -> milestone the player set for it */
+    val monthGoals: Map<Int, String> = emptyMap(),
+    /** monthly evaluations already shown */
+    val monthsSeen: List<Int> = emptyList(),
 )

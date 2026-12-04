@@ -29,7 +29,9 @@ object Repo {
     @Synchronized
     fun update(ctx: Context, change: (GameState) -> GameState): GameState {
         init(ctx)
-        val s = change(_state.value)
+        var s = change(_state.value)
+        val t = Game.today()
+        if (s.awake && s.levelLog[t] != s.level) s = s.copy(levelLog = s.levelLog + (t to s.level))
         _state.value = s
         save()
         return s
@@ -59,7 +61,53 @@ object Repo {
         }
     }
 
-    fun skip(ctx: Context, id: String, reason: String) {
-        update(ctx) { Game.skip(it, id, reason) }
+    fun skip(ctx: Context, id: String, reason: String, date: String = Game.today()) {
+        update(ctx) { Game.skip(it, id, reason, date) }
+    }
+
+    /**
+     * Judge finished weeks, auto-fill a missing plan, etc. In the app the results pop up;
+     * from an alarm they arrive as notifications (the Penalty Zone takes over the screen).
+     */
+    fun refresh(ctx: Context, fromAlarm: Boolean = false) {
+        val events = mutableListOf<SysEvent>()
+        update(ctx) { Week.rollover(it, events) }
+        if (events.isEmpty()) return
+        val shown = events.filter { !it.penalty } // the Penalty Zone has its own screen
+        if (!fromAlarm) shown.lastOrNull()?.let { popup.value = Popup(it.title, it.body) }
+        if (fromAlarm) {
+            events.forEach { e ->
+                if (e.penalty) Notifier.penalty(ctx, e.body) else Notifier.system(ctx, e.title, e.body)
+            }
+        }
+    }
+
+    fun savePlan(ctx: Context, plan: WeekPlan) {
+        update(ctx) { s ->
+            val fresh = s.plans[plan.weekStart] == null
+            Game.log(s.copy(plans = s.plans + (plan.weekStart to plan)),
+                if (fresh) "Weekly quest assigned for the week of ${plan.weekStart}." else "Weekly quest updated.")
+        }
+        Alarms.scheduleAll(ctx)
+    }
+
+    fun survivePenalty(ctx: Context) {
+        update(ctx) { Game.log(it.copy(penalty = null), "Survived the Penalty Zone.") }
+        Notifier.cancelPenalty(ctx)
+    }
+
+    fun saveCheckIn(ctx: Context, c: CheckIn) {
+        var levelUp: Int? = null
+        update(ctx) { s ->
+            val ws = Week.current()
+            val first = s.checkins[ws] == null
+            val s1 = s.copy(checkins = s.checkins + (ws to c))
+            if (!first) s1 else {
+                val r = Game.gainXp(Game.log(s1, "Weekly check-in logged${c.weight?.let { ": $it kg" } ?: ""}. +20 EXP."), 20)
+                levelUp = r.levelUp
+                r.state
+            }
+        }
+        levelUp?.let { popup.value = Popup("LEVEL UP!", "You have reached Level $it.") }
     }
 }

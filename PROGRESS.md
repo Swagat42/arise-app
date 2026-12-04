@@ -22,11 +22,14 @@ Resume rule: if work stops midway, continue from the first unchecked item. Never
 - [x] Build green on GitHub, APK in release (build #1, 2026-12-04)
 
 ## Phase 2 — Weekly
-- [ ] Weekly quest assignment screen (Sunday), weekly judgement, Penalty Zone full-screen
-- [ ] 21:00 warning, bedtime reason check, streaks with excused days
+- [x] Data model + rules: week plans, judgement (Mon 00:01), penalty by difficulty, streaks with excused days
+- [ ] Alarms: Sun 20:00 assignment, Mon 09:00 reminder, Mon 12:00 auto-fill (last week on Hard), 21:00 warning, bedtime check, weekly quest reminders
+- [ ] Screens: weekly assignment (last-week review + miss patterns), Penalty Zone (full-screen), reason check, home weekly section + streak
 
 ## Phase 3 — Results
-- [ ] Stats + grades screen, monthly evaluation, weekly check-in + photos, calendar, miss-reason patterns
+- [x] Rules: xp/level logs, 30-day periods, monthly grade
+- [ ] Screens: Status tab (stats + grades, rank ladder + pace, goals), check-in + photos + chart, calendar, monthly evaluation + records
+- [ ] Build green, APK in release
 
 ## Phase 4 — Extras
 - [ ] Widgets, quick-settings tile, backup export/import, custom audio files / voice pack

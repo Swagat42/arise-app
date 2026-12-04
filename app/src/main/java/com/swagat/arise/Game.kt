@@ -33,7 +33,12 @@ object Game {
     fun rankOf(level: Int) = RANKS.last { level >= it.first }.second
     fun titleOf(level: Int) = TITLES.last { level >= it.first }.second
     fun nextRank(level: Int) = RANKS.firstOrNull { it.first > level }
-    fun questXp(q: Quest) = QUEST_XP[q.difficulty.coerceIn(0, 2)]
+    val WEEKLY_XP = listOf(10, 20, 30)
+    fun questXp(q: Quest) = (if (q.target > 0) WEEKLY_XP else QUEST_XP)[q.difficulty.coerceIn(0, 2)]
+
+    /** Daily quests and every weekly quest ever assigned (ids are unique). */
+    fun findQuest(s: GameState, id: String): Quest? =
+        s.quests.find { it.id == id } ?: s.plans.values.asSequence().flatMap { it.quests.asSequence() }.find { it.id == id }
 
     fun today(): String = LocalDate.now().toString()
     fun nowTime(): String = LocalTime.now().withSecond(0).withNano(0).toString()
@@ -51,10 +56,7 @@ object Game {
     fun skipOf(s: GameState, id: String, date: String = today()): Skip? = s.skips[date]?.get(id)
     fun isOpen(s: GameState, id: String, date: String = today()) = !isDone(s, id, date) && skipOf(s, id, date) == null
 
-    fun xpToday(s: GameState): Int {
-        val ids = s.done[today()] ?: return 0
-        return s.quests.filter { it.id in ids }.sumOf { questXp(it) }
-    }
+    fun xpToday(s: GameState): Int = s.xpLog[today()] ?: 0
 
     fun log(s: GameState, msg: String): GameState =
         s.copy(log = (listOf(LogEntry(today(), nowTime(), msg)) + s.log).take(150))
@@ -67,7 +69,8 @@ object Game {
         var level = s0.level
         var xp = s0.xp + n
         while (xp >= xpNeed(level)) { xp -= xpNeed(level); level++ }
-        var s = s0.copy(level = level, xp = xp, totalXp = s0.totalXp + n)
+        val t = today()
+        var s = s0.copy(level = level, xp = xp, totalXp = s0.totalXp + n, xpLog = s0.xpLog + (t to ((s0.xpLog[t] ?: 0) + n)))
         val lvUp = if (level > s0.level) level else null
         if (lvUp != null) s = log(s, "Level up. Reached Level $level.")
         val r1 = rankOf(level)
@@ -77,12 +80,18 @@ object Game {
         return Result(s, lvUp, rankUp, if (t1 != t0) t1 else null)
     }
 
-    private fun loseXp(s: GameState, n: Int) =
-        s.copy(xp = (s.xp - n).coerceAtLeast(0), totalXp = (s.totalXp - n).coerceAtLeast(0))
+    fun loseXp(s: GameState, n: Int): GameState {
+        val t = today()
+        return s.copy(
+            xp = (s.xp - n).coerceAtLeast(0),
+            totalXp = (s.totalXp - n).coerceAtLeast(0),
+            xpLog = s.xpLog + (t to ((s.xpLog[t] ?: 0) - n)),
+        )
+    }
 
     /** Tap Done: completes the quest, or undoes it if it was already done today. */
     fun toggleDone(s0: GameState, id: String, date: String = today()): Result {
-        val q = s0.quests.find { it.id == id } ?: return Result(s0)
+        val q = findQuest(s0, id) ?: return Result(s0)
         val list = s0.done[date].orEmpty()
         val stat = s0.stats[q.stat] ?: 10
         return if (id in list) {
@@ -111,7 +120,7 @@ object Game {
 
     /** Skip with a reason. Sick/Travel count as excused (protects the streak) up to 2 a week. */
     fun skip(s0: GameState, id: String, reason: String, date: String = today()): GameState {
-        val q = s0.quests.find { it.id == id } ?: return s0
+        val q = findQuest(s0, id) ?: return s0
         if (isDone(s0, id, date)) return s0
         val base = reason.substringBefore(":").trim()
         val excused = base in EXCUSED && excusesThisWeek(s0, LocalDate.parse(date)) < EXCUSES_PER_WEEK
