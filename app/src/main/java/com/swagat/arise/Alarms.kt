@@ -98,7 +98,7 @@ object Alarms {
     }
 
     fun sysTime(kind: Sys, s: GameState): Long = when (kind) {
-        Sys.ASSIGN -> nextAt(7, 20 * 60)
+        Sys.ASSIGN -> nextAt(s.assignDow.coerceIn(1, 7), s.assignMin.coerceIn(0, 24 * 60 - 1))
         Sys.WEEK_REMIND -> nextAt(1, 9 * 60)
         Sys.AUTOFILL -> nextAt(1, 12 * 60)
         Sys.WARN -> nextAt(null, 21 * 60)

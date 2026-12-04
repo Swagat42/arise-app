@@ -103,4 +103,13 @@ data class GameState(
     val monthGoals: Map<Int, String> = emptyMap(),
     /** monthly evaluations already shown */
     val monthsSeen: List<Int> = emptyList(),
+
+    // Phase 4 — extras
+    /** event ("warning", "penalty", "system") -> sound uri. The reminder sound stays in reminderSound. */
+    val sounds: Map<String, String> = emptyMap(),
+    /** event -> display name of the chosen sound */
+    val soundNames: Map<String, String> = emptyMap(),
+    /** weekly assignment notice: day 1 (Mon) .. 7 (Sun) and minute after midnight */
+    val assignDow: Int = 7,
+    val assignMin: Int = 20 * 60,
 )

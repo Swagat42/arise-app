@@ -61,7 +61,7 @@ fun weekLabel(ws: String): String {
 fun weekToAssign(s: GameState): String? {
     if (Week.plan(s) == null) return Week.current()
     val dow = LocalDate.now().dayOfWeek.value
-    if (dow >= 6 && Week.plan(s, Week.next()) == null) return Week.next()
+    if (dow >= minOf(s.assignDow, 6) && Week.plan(s, Week.next()) == null) return Week.next()
     return null
 }
 

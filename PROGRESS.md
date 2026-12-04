@@ -32,4 +32,8 @@ Resume rule: if work stops midway, continue from the first unchecked item. Never
 - [x] Build green, APK in release (build #2, 2026-12-04)
 
 ## Phase 4 — Extras
-- [ ] Widgets, quick-settings tile, backup export/import, custom audio files / voice pack
+- [x] Per-event sounds (reminder, warning, penalty, system): phone sound or own audio file / voice clip
+- [x] Editable weekly assignment day + time
+- [x] Backup: export/import file (with photos) + backup code
+- [ ] Widgets: quests widget (tick off, next quest, countdown) + small rank widget; quick-settings tile
+- [ ] Build green, APK in release
