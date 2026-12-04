@@ -23,7 +23,7 @@ Resume rule: if work stops midway, continue from the first unchecked item. Never
 
 ## Phase 2 — Weekly
 - [x] Data model + rules: week plans, judgement (Mon 00:01), penalty by difficulty, streaks with excused days
-- [ ] Alarms: Sun 20:00 assignment, Mon 09:00 reminder, Mon 12:00 auto-fill (last week on Hard), 21:00 warning, bedtime check, weekly quest reminders
+- [x] Alarms: Sun 20:00 assignment, Mon 09:00 reminder, Mon 12:00 auto-fill (last week on Hard), 21:00 warning, bedtime check, weekly quest reminders
 - [ ] Screens: weekly assignment (last-week review + miss patterns), Penalty Zone (full-screen), reason check, home weekly section + streak
 
 ## Phase 3 — Results

@@ -72,10 +72,52 @@ object Alarms {
         }
         val keys = mutableSetOf<String>()
         if (s.awake) {
-            s.quests.forEach { q -> q.times.forEach { m -> scheduleOne(ctx, q, m); keys += "${q.id}|$m" } }
+            val weekly = listOfNotNull(Week.plan(s, Week.current()), Week.plan(s, Week.next())).flatMap { it.quests }
+            (s.quests + weekly).forEach { q -> q.times.forEach { m -> scheduleOne(ctx, q, m); keys += "${q.id}|$m" } }
         }
         prefs.edit().putStringSet(KEY, keys).apply()
+        scheduleSystem(ctx)
     }
+
+    // ---------- the System's own alarms ----------
+
+    enum class Sys { ASSIGN, WEEK_REMIND, AUTOFILL, WARN, BEDTIME, JUDGE }
+
+    /** Next time on [dow] (1=Mon..7=Sun, null = any day) at [minute] after midnight. */
+    private fun nextAt(dow: Int?, minute: Int): Long {
+        val now = LocalDateTime.now()
+        val t = LocalTime.of(minute / 60, minute % 60)
+        for (i in 0..8) {
+            val d = now.toLocalDate().plusDays(i.toLong())
+            val at = LocalDateTime.of(d, t)
+            if ((dow == null || d.dayOfWeek.value == dow) && at.isAfter(now)) {
+                return at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            }
+        }
+        return System.currentTimeMillis() + 86_400_000L
+    }
+
+    fun sysTime(kind: Sys, s: GameState): Long = when (kind) {
+        Sys.ASSIGN -> nextAt(7, 20 * 60)
+        Sys.WEEK_REMIND -> nextAt(1, 9 * 60)
+        Sys.AUTOFILL -> nextAt(1, 12 * 60)
+        Sys.WARN -> nextAt(null, 21 * 60)
+        Sys.BEDTIME -> nextAt(null, s.profile.bedMin.coerceIn(0, 24 * 60 - 1))
+        Sys.JUDGE -> nextAt(1, 1)
+    }
+
+    private fun sysIntent(ctx: Context, kind: Sys) =
+        Intent(ctx, SystemReceiver::class.java).setData(Uri.parse("arise://sys/${kind.name}")).putExtra("kind", kind.name)
+
+    fun scheduleSys(ctx: Context, kind: Sys) {
+        Repo.init(ctx)
+        val s = Repo.state.value
+        val p = pi(ctx, sysIntent(ctx, kind), PendingIntent.FLAG_UPDATE_CURRENT) ?: return
+        if (!s.awake) { am(ctx).cancel(p); return }
+        setAt(ctx, sysTime(kind, s), p)
+    }
+
+    fun scheduleSystem(ctx: Context) = Sys.values().forEach { scheduleSys(ctx, it) }
 
     fun snooze(ctx: Context, questId: String, minutes: Int = 15) {
         val i = Intent(ctx, ReminderReceiver::class.java)

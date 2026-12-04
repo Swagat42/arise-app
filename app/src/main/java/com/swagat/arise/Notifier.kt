@@ -67,8 +67,11 @@ object Notifier {
         }
     }
 
-    private fun openApp(ctx: Context): PendingIntent = PendingIntent.getActivity(
-        ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+    private fun openApp(ctx: Context, open: String? = null): PendingIntent = PendingIntent.getActivity(
+        ctx, (open ?: "home").hashCode(),
+        Intent(ctx, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .putExtra("open", open),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
@@ -95,8 +98,11 @@ object Notifier {
         val n = Notification.Builder(ctx, questChannel(s.soundVersion))
             .setSmallIcon(R.drawable.ic_stat_arise)
             .setColor(GLOW)
-            .setContentTitle("[QUEST] ${q.name}")
-            .setContentText("The quest has begun. Reward: +${Game.questXp(q)} EXP, +1 ${q.stat}.")
+            .setContentTitle(if (q.target > 0) "[WEEKLY QUEST] ${q.name}" else "[QUEST] ${q.name}")
+            .setContentText(
+                if (q.target > 0) "${Week.count(s, q, Week.current())} of ${q.target} this week. Reward: +${Game.questXp(q)} EXP."
+                else "The quest has begun. Reward: +${Game.questXp(q)} EXP, +1 ${q.stat}."
+            )
             .setSubText(Game.hhmm(minute))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(openApp(ctx))
@@ -108,7 +114,7 @@ object Notifier {
         nm(ctx).notify(nid, n)
     }
 
-    fun system(ctx: Context, title: String, body: String) {
+    fun system(ctx: Context, title: String, body: String, open: String? = null) {
         if (!canPost(ctx)) return
         ensureChannels(ctx)
         val n = Notification.Builder(ctx, SYSTEM)
@@ -117,11 +123,69 @@ object Notifier {
             .setContentTitle(title)
             .setContentText(body.lineSequence().first())
             .setStyle(Notification.BigTextStyle().bigText(body))
-            .setContentIntent(openApp(ctx))
+            .setContentIntent(openApp(ctx, open))
             .setAutoCancel(true)
             .build()
         nm(ctx).notify(title.hashCode(), n)
     }
+
+    /** 21:00 warning. Uses the reminder channel so it plays your chosen sound. */
+    fun warning(ctx: Context, title: String, body: String) {
+        if (!canPost(ctx)) return
+        ensureChannels(ctx)
+        val n = Notification.Builder(ctx, questChannel(Repo.state.value.soundVersion))
+            .setSmallIcon(R.drawable.ic_stat_arise)
+            .setColor(0xFFFF3D52.toInt())
+            .setContentTitle("WARNING: $title")
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setContentIntent(openApp(ctx))
+            .setAutoCancel(true)
+            .build()
+        nm(ctx).notify(WARN_ID, n)
+    }
+
+    private const val WARN_ID = 9001
+    private const val PENALTY_ID = 9002
+    private const val PENALTY = "penalty"
+
+    /** Penalty Zone: wakes the screen and takes it over, like an incoming call. */
+    fun penalty(ctx: Context, body: String) {
+        if (!canPost(ctx)) return
+        ensureChannels(ctx)
+        val nm = nm(ctx)
+        if (nm.getNotificationChannel(PENALTY) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(PENALTY, "Penalty Zone", NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = "When you fail a weekly quest"
+                    setSound(
+                        Settings.System.DEFAULT_ALARM_ALERT_URI,
+                        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+                    )
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0, 600, 300, 600, 300, 600)
+                    lightColor = 0xFFFF3D52.toInt()
+                    enableLights(true)
+                }
+            )
+        }
+        val open = openApp(ctx, "penalty")
+        val n = Notification.Builder(ctx, PENALTY)
+            .setSmallIcon(R.drawable.ic_stat_arise)
+            .setColor(0xFFFF3D52.toInt())
+            .setContentTitle("PENALTY ZONE")
+            .setContentText(body.lineSequence().first())
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setContentIntent(open)
+            .setFullScreenIntent(open, true)
+            .setOngoing(true)
+            .build()
+        nm.notify(PENALTY_ID, n)
+    }
+
+    fun cancelPenalty(ctx: Context) = nm(ctx).cancel(PENALTY_ID)
 
     fun cancel(ctx: Context, questId: String) = nm(ctx).cancel(notifId(questId))
 }
