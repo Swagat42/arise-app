@@ -46,13 +46,13 @@ fun daysLabel(days: List<Int>): String = when {
 
 /** List of the player's quests with Add / Edit. Used in registration and in Settings. */
 @Composable
-fun QuestBuilder(quests: List<Quest>, areas: List<String>, onChange: (List<Quest>) -> Unit) {
+fun QuestBuilder(quests: List<Quest>, areas: List<String>, weekly: Boolean = false, onChange: (List<Quest>) -> Unit) {
     var editing by remember { mutableStateOf<Quest?>(null) }
     var adding by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (quests.isEmpty()) {
-            Text("No quests yet. Add at least one daily quest.", style = T.dim)
+            Text(if (weekly) "No weekly quests yet. Add at least one." else "No quests yet. Add at least one daily quest.", style = T.dim)
         }
         quests.forEach { q ->
             Clickable(Modifier.fillMaxWidth(), onClick = { editing = q }) {
@@ -66,7 +66,7 @@ fun QuestBuilder(quests: List<Quest>, areas: List<String>, onChange: (List<Quest
                         Spacer(Modifier.height(3.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Tag(q.area)
-                            Text("${q.stat} · ${Game.DIFFICULTY[q.difficulty]} · +${Game.questXp(q)} EXP", style = T.dim)
+                            Text((if (q.target > 0) "${q.target}× · " else "") + "${q.stat} · ${Game.DIFFICULTY[q.difficulty]} · +${Game.questXp(q)} EXP", style = T.dim)
                         }
                         Text(
                             (if (q.times.isEmpty()) "No reminder" else q.times.sorted().joinToString(", ") { Game.hhmm(it) }) +
@@ -85,6 +85,7 @@ fun QuestBuilder(quests: List<Quest>, areas: List<String>, onChange: (List<Quest
         QuestEditor(
             initial = editing,
             areas = areas,
+            weekly = weekly,
             onSave = { q ->
                 onChange(if (quests.any { it.id == q.id }) quests.map { if (it.id == q.id) q else it } else quests + q)
                 adding = false; editing = null
@@ -100,6 +101,7 @@ fun QuestBuilder(quests: List<Quest>, areas: List<String>, onChange: (List<Quest
 fun QuestEditor(
     initial: Quest?,
     areas: List<String>,
+    weekly: Boolean = false,
     onSave: (Quest) -> Unit,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit,
@@ -113,6 +115,7 @@ fun QuestEditor(
     var diff by remember { mutableStateOf(initial?.difficulty ?: 1) }
     var times by remember { mutableStateOf(initial?.times ?: emptyList()) }
     var days by remember { mutableStateOf(initial?.days ?: listOf(1, 2, 3, 4, 5, 6, 7)) }
+    var target by remember { mutableStateOf(initial?.target?.takeIf { it > 0 } ?: 3) }
 
     fun pickTime(start: Int = 9 * 60, onPicked: (Int) -> Unit) {
         TimePickerDialog(ctx, { _, h, m -> onPicked(h * 60 + m) }, start / 60, start % 60, true).show()
@@ -124,7 +127,20 @@ fun QuestEditor(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(if (initial == null) "NEW QUEST" else "EDIT QUEST", style = T.head.copy(fontSize = 18.sp))
+                Text(
+                    (if (initial == null) "NEW " else "EDIT ") + (if (weekly) "WEEKLY QUEST" else "QUEST"),
+                    style = T.head.copy(fontSize = 18.sp),
+                )
+                if (weekly) {
+                    SysWindow {
+                        Text("TIMES THIS WEEK", style = T.label)
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            (1..7).forEach { n -> SysChip("$n", target == n, { target = n }, modifier = Modifier.weight(1f)) }
+                        }
+                        Text("Done on ${target} different days this week clears it.", style = T.dim, modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
 
                 SysWindow {
                     Text("QUEST NAME", style = T.label)
@@ -178,7 +194,7 @@ fun QuestEditor(
                         SysButton("+ Time", { pickTime { n -> times = (times + n).distinct() } }, kind = Kind.Normal)
                     }
                     Spacer(Modifier.height(14.dp))
-                    Text("DAYS", style = T.label)
+                    Text(if (weekly) "REMINDER DAYS" else "DAYS", style = T.label)
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         DAY_LETTERS.forEachIndexed { i, l ->
@@ -197,6 +213,7 @@ fun QuestEditor(
                                 id = initial?.id ?: Game.newId(),
                                 name = name.trim(), area = area, stat = stat, difficulty = diff,
                                 times = times.sorted(), days = days.sorted(), note = note.trim(),
+                                target = if (weekly) target else 0,
                             )
                         )
                     },

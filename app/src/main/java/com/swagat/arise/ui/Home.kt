@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -37,11 +37,12 @@ import com.swagat.arise.Game
 import com.swagat.arise.GameState
 import com.swagat.arise.Quest
 import com.swagat.arise.Repo
+import com.swagat.arise.Week
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 
 @Composable
-fun Home(s: GameState, onSettings: () -> Unit) {
+fun Home(s: GameState, onSettings: () -> Unit, onAssign: (String) -> Unit) {
     val ctx = LocalContext.current
     var now by remember { mutableStateOf(LocalTime.now()) }
     LaunchedEffect(Unit) { while (true) { now = LocalTime.now(); delay(1000) } }
@@ -55,7 +56,7 @@ fun Home(s: GameState, onSettings: () -> Unit) {
     val openLeft = quests.count { Game.isOpen(s, it.id) }
 
     SysBackground {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+        Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
 
             // top bar
@@ -91,7 +92,7 @@ fun Home(s: GameState, onSettings: () -> Unit) {
 
             // daily quests
             SysWindow(title = "DAILY QUEST") {
-                Text("$doneCount / ${quests.size} DONE", style = T.label.copy(color = if (doneCount == quests.size && quests.isNotEmpty()) C.Ok else C.Glow), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Text("$doneCount / ${quests.size} DONE  ·  STREAK ${Week.streak(s)}", style = T.label.copy(color = if (doneCount == quests.size && quests.isNotEmpty()) C.Ok else C.Glow), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 Spacer(Modifier.height(6.dp))
                 if (quests.isEmpty()) Text("No quests today. Rest, Player.", style = T.dim)
                 quests.forEach { q ->
@@ -103,6 +104,8 @@ fun Home(s: GameState, onSettings: () -> Unit) {
                     )
                 }
             }
+
+            WeeklySection(s, onAssign)
 
             // log
             SysWindow(title = "SYSTEM LOG") {

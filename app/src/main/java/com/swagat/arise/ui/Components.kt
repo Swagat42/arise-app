@@ -241,10 +241,17 @@ fun Big(text: String, size: TextUnit = 40.sp, color: Color = C.Ink) {
 /** "State your reason" window. Used by the Skip button in the app and on notifications. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SkipReasonWindow(questName: String, onConfirm: (String) -> Unit, onCancel: () -> Unit) {
+fun SkipReasonWindow(
+    questName: String,
+    onConfirm: (String) -> Unit,
+    onCancel: (() -> Unit)?,
+    title: String = "QUEST SKIPPED",
+    cancelLabel: String = "Cancel",
+    confirmLabel: String = "Confirm skip",
+) {
     var picked by remember { mutableStateOf<String?>(null) }
     var other by remember { mutableStateOf("") }
-    SysWindow(title = "QUEST SKIPPED") {
+    SysWindow(title = title) {
         Text(questName, style = T.body.copy(fontWeight = FontWeight.Bold, fontSize = 19.sp), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         Text("State your reason.", style = T.dim, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -263,8 +270,8 @@ fun SkipReasonWindow(questName: String, onConfirm: (String) -> Unit, onCancel: (
         Spacer(Modifier.height(16.dp))
         val reason = if (picked == "Other") other.trim().let { if (it.isEmpty()) "" else "Other: $it" } else picked.orEmpty()
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SysButton("Cancel", onCancel, Modifier.weight(1f), Kind.Normal)
-            SysButton("Confirm skip", { onConfirm(reason) }, Modifier.weight(1f), Kind.Danger, enabled = reason.isNotEmpty())
+            if (onCancel != null) SysButton(cancelLabel, onCancel, Modifier.weight(1f), Kind.Normal)
+            SysButton(confirmLabel, { onConfirm(reason) }, Modifier.weight(1f), Kind.Danger, enabled = reason.isNotEmpty())
         }
     }
 }
