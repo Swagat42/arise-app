@@ -15,8 +15,8 @@ Resume rule: if work stops midway, continue from the first unchecked item. Never
 ## Phase 1 — Core
 - [x] Project setup, Gradle, GitHub Actions build + release, fixed signing key
 - [x] Data model, JSON storage, XP / level / rank / stats
-- [ ] Reminders: exact alarms, notification with Done / Skip / Snooze, boot reschedule
-- [ ] Skip reason window (options + Other text box)
+- [x] Reminders: exact alarms, notification with Done / Skip / Snooze, boot reschedule
+- [x] Skip reason window (options + Other text box)
 - [ ] Sound picker from phone + ring-on-silent
 - [ ] Screens: awakening, registration (all user-filled), quest builder, permissions, home, settings
 - [ ] Build green on GitHub, APK in release
